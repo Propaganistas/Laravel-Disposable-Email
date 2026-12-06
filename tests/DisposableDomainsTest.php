@@ -180,6 +180,22 @@ class DisposableDomainsTest extends TestCase
     }
 
     #[Test]
+    public function it_checks_the_domain_after_the_last_at_sign()
+    {
+        $this->assertTrue($this->disposable()->isDisposable('"a@b"@yopmail.com'));
+        $this->assertFalse($this->disposable()->isDisposable('yopmail.com'));
+        $this->assertFalse($this->disposable()->isDisposable('user@'));
+    }
+
+    #[Test]
+    public function it_normalizes_unicode_domains_before_matching()
+    {
+        $this->assertTrue($this->disposable()->isDisposable('example@yopmail。com'));
+        $this->assertTrue($this->disposable()->isDisposable('example@ＹＯＰＭＡＩＬ.com'));
+        $this->assertTrue($this->disposable()->isDisposable('example@скала-уфмс.рф'));
+    }
+
+    #[Test]
     public function it_doesnt_check_subdomains_when_not_configured()
     {
         $this->disposable()->setIncludeSubdomains(false);

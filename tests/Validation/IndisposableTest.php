@@ -3,6 +3,7 @@
 namespace Propaganistas\LaravelDisposableEmail\Tests\Validation;
 
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Propaganistas\LaravelDisposableEmail\Tests\TestCase;
 use Propaganistas\LaravelDisposableEmail\Validation\Indisposable;
 
@@ -22,6 +23,17 @@ class IndisposableTest extends TestCase
     {
         $validator = new Indisposable;
         $email = 'example@yopmail.com';
+
+        $this->assertFalse($validator->validate(null, $email, null, null));
+    }
+
+    #[Test]
+    #[TestWith(['example@yopmail。com'])]
+    #[TestWith(['example@ＹＯＰＭＡＩＬ.com'])]
+    #[TestWith(['example@скала-уфмс.рф'])]
+    public function it_should_fail_for_non_ascii_variants_of_disposable_emails($email)
+    {
+        $validator = new Indisposable;
 
         $this->assertFalse($validator->validate(null, $email, null, null));
     }
