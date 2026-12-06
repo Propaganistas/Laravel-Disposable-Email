@@ -4,7 +4,6 @@ namespace Propaganistas\LaravelDisposableEmail;
 
 use Closure;
 use Illuminate\Contracts\Cache\Repository as Cache;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class DisposableDomains
@@ -186,14 +185,15 @@ class DisposableDomains
      */
     public function isDisposable(string $email, bool $checkMx = false)
     {
-        $domain = Arr::get(explode('@', $email, 2), 1);
+        $domain = Str::afterLast($email, '@');
 
-        if (! $domain) {
-            // Just ignore this validator if the value doesn't even resemble an email or domain.
+        // Just ignore this validator if the value doesn't even resemble an email or domain.
+        if ($email === $domain || $domain === '') {
             return false;
         }
 
-        $domain = Str::lower($domain);
+        $asciiDomain = idn_to_ascii($domain, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46);
+        $domain = Str::lower($asciiDomain === false ? $domain : $asciiDomain);
 
         foreach ($this->candidateDomains($domain, $checkMx) as $candidate) {
             if (in_array($candidate, $this->domains)) {
